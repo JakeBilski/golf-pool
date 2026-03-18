@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilski Golf Pool</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e0e;
+  --bg2: #161616;
+  --bg3: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --gold: #c8a84b;
+  --gold2: #e8d080;
+  --cream: #f0ead8;
+  --text: #d8d0c0;
+  --muted: #888070;
+  --under: #e05050;
+  --over: #50b86c;
+  --even: #c8a84b;
+  --t1: #e8c060; --t1bg: rgba(232,192,96,0.1);
+  --t2: #a8d080; --t2bg: rgba(168,208,128,0.1);
+  --t3: #80b8e8; --t3bg: rgba(128,184,232,0.1);
+  --t4: #c898e0; --t4bg: rgba(200,152,224,0.1);
+  --t5: #e09070; --t5bg: rgba(224,144,112,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'IBM Plex Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(200,168,75,0.06) 0%, transparent 70%);
+}
+
+/* ── HEADER ── */
+header{
+  background:var(--bg);
+  border-bottom:1px solid var(--border2);
+  position:sticky;top:0;z-index:200;
+  backdrop-filter:blur(12px);
+}
+.header-inner{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.5rem;
+}
+.brand{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:1rem 0;
+}
+.brand-icon{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;
+  flex-shrink:0;
+}
+.brand-text{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;
+  letter-spacing:0.1em;
+  color:var(--cream);
+  line-height:1;
+}
+.brand-sub{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;
+  letter-spacing:0.2em;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-top:2px;
+}
+nav{display:flex;gap:2px;align-items:center}
+.nav-btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.5rem 1rem;
+  border:none;border-radius:4px;
+  background:transparent;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;
+}
+.nav-btn:hover{color:var(--cream);background:rgba(255,255,255,0.05)}
+.nav-btn.active{background:var(--gold);color:#000;font-weight:500}
+.nav-btn.admin-btn{border:1px solid rgba(255,255,255,0.1);margin-left:0.5rem}
+.nav-btn.admin-btn.active{background:rgba(255,255,255,0.08);color:var(--cream);border-color:var(--border2)}
+
+/* ── LAYOUT ── */
+main{max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+.view{display:none}
+.view.active{display:block}
+
+/* ── TOURNAMENT BAR ── */
+.t-bar{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:2rem;
+  padding-bottom:1.5rem;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;gap:1rem;
+}
+.t-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.4rem;font-weight:700;
+  color:var(--cream);line-height:1;
+}
+.t-title em{color:var(--gold);font-style:normal}
+.t-meta{
+  display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;margin-top:0.5rem;
+}
+.t-meta-item{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.1em;
+  color:var(--muted);text-transform:uppercase;
+}
+.t-meta-item span{color:var(--gold);margin-left:4px}
+.t-actions{display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap}
+.t-pill{
+  font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.35rem 0.75rem;border-radius:20px;
+  border:1px solid var(--border2);color:var(--muted);
+  background:transparent;cursor:pointer;transition:all 0.2s;
+}
+.t-pill:hover,.t-pill.active{border-color:var(--gold);color:var(--gold)}
+.live-dot{
+  display:inline-block;width:7px;height:7px;
+  background:#50e050;border-radius:50%;
+  margin-right:5px;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+
+/* ── LEADERBOARD ── */
+.lb-grid{display:grid;grid-template-columns:1fr 340px;gap:1.5rem}
+@media(max-width:900px){.lb-grid{grid-template-columns:1fr}}
+
+.pool-table{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+}
+.pool-table-header{
+  display:grid;
+  grid-template-columns:36px 1fr 80px 80px;
+  padding:0.7rem 1rem;
+  background:rgba(200,168,75,0.06);
+  border-bottom:1px solid var(--border);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.62rem;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--gold);
+}
+.pool-row{
+  display:grid;
+  grid-template-columns:36px 1fr 80px 80px;
+  padding:0.8rem 1rem;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background 0.15s;
+  align-items:center;
+}
+.pool-row:last-child{border-bottom:none}
+.pool-row:hover{background:rgba(255,255,255,0.03)}
+.pool-row.expanded{background:rgba(200,168,75,0.04)}
+.pool-row.my-row{border-left:2px solid var(--gold)}
+.pos-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.8rem;color:var(--muted);
+}
+.pos-1{color:var(--gold);font-weight:500}
+.pos-2{color:#aaa;font-weight:500}
+.pos-3{color:#cd7f32;font-weight:500}
+.entry-name{font-weight:500;color:var(--cream);font-size:0.9rem}
+.payout-tag{
+  font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+  color:#000;background:var(--gold);
+  padding:1px 5px;border-radius:3px;
+  margin-left:6px;font-weight:500;
+}
+.payout-2{background:#aaa}
+.payout-3{background:#cd7f32}
+.entry-score{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.95rem;font-weight:500;
+  text-align:right;
+}
+.entry-thru{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.68rem;color:var(--muted);
+  text-align:right;
+}
+.s-under{color:var(--under)}
+.s-over{color:var(--over)}
+.s-even{color:var(--even)}
+.s-na{color:var(--muted)}
+
+/* Expanded picks */
+.picks-expand{
+  display:none;
+  padding:0.6rem 1rem 0.9rem 3rem;
+  border-bottom:1px solid var(--border);
+  background:rgba(200,168,75,0.03);
+}
+.picks-expand.open{display:block}
+.picks-flex{display:flex;flex-wrap:wrap;gap:5px;margin-top:0.3rem}
+.pick-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'IBM Plex Mono',monospace;font-size:0.68rem;
+  padding:3px 8px;border-radius:4px;
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--muted);
+}
+.pick-chip.counting{
+  background:rgba(80,184,108,0.1);
+  border-color:rgba(80,184,108,0.3);
+  color:#80d890;
+}
+.pick-chip.mc{opacity:0.4;text-decoration:line-through}
+.expand-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.62rem;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:4px;
+}
+
+/* Right panel: player scores */
+.panel{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+}
+.panel-header{
+  padding:0.8rem 1rem;
+  background:rgba(255,255,255,0.03);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.panel-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--gold);
+}
+.refresh-btn{
+  font-family:'IBM Plex Mono',monospace;font-size:0.6rem;
+  padding:3px 8px;border-radius:3px;
+  background:rgba(255,255,255,0.06);border:1px solid var(--border);
+  color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;gap:4px;
+}
+.refresh-btn:hover{color:var(--cream)}
+.player-score-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.55rem 1rem;border-bottom:1px solid var(--border);
+  font-size:0.85rem;
+}
+.player-score-row:last-child{border-bottom:none}
+.psr-name{color:var(--cream)}
+.psr-tier{
+  font-family:'IBM Plex Mono',monospace;font-size:0.58rem;
+  padding:1px 5px;border-radius:3px;
+  margin-left:6px;
+}
+.psr-right{display:flex;align-items:center;gap:8px}
+.psr-thru{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted)}
+.psr-score{font-family:'IBM Plex Mono',monospace;font-size:0.9rem;font-weight:500;min-width:36px;text-align:right}
+
+/* Tier badges */
+.tier-badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:0.6rem;padding:1px 5px;border-radius:3px}
+.t-T1{color:var(--t1);background:var(--t1bg)}
+.t-T2{color:var(--t2);background:var(--t2bg)}
+.t-T3{color:var(--t3);background:var(--t3bg)}
+.t-T4{color:var(--t4);background:var(--t4bg)}
+.t-T5{color:var(--t5);background:var(--t5bg)}
+
+/* ── ENTRY FORM ── */
+.form-wrap{max-width:700px;margin:0 auto}
+.form-section{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;padding:1.5rem;margin-bottom:1.25rem;
+}
+.form-section-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;
+  color:var(--cream);margin-bottom:1.25rem;
+  padding-bottom:0.75rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:0.5rem;
+}
+.field-group{margin-bottom:1.1rem}
+.field-group:last-child{margin-bottom:0}
+.field-label{
+  font-family:'IBM Plex Mono',monospace;font-size:0.63rem;
+  letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);
+  display:block;margin-bottom:0.4rem;
+}
+.field-input{
+  width:100%;padding:0.7rem 0.9rem;
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--border2);border-radius:5px;
+  color:var(--cream);font-family:'IBM Plex Sans',sans-serif;font-size:0.9rem;
+  outline:none;transition:all 0.2s;
+}
+.field-input:focus{border-color:var(--gold);background:rgba(255,255,255,0.07);box-shadow:0 0 0 3px rgba(200,168,75,0.1)}
+.field-input::placeholder{color:var(--muted)}
+
+.tiers-form{display:flex;flex-direction:column;gap:0.75rem}
+.tier-form-row{
+  border:1px solid var(--border);border-radius:6px;
+  overflow:hidden;
+}
+.tier-form-header{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0.6rem 0.9rem;
+  background:rgba(255,255,255,0.03);
+  border-bottom:1px solid var(--border);
+}
+.tier-form-label{
+  font-family:'IBM Plex Mono',monospace;font-size:0.72rem;
+  letter-spacing:0.08em;font-weight:500;
+}
+.tier-slot-count{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;color:var(--muted)}
+.tier-form-body{padding:0.75rem 0.9rem}
+.tier-select{
+  width:100%;padding:0.6rem 0.8rem;
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--border);border-radius:4px;
+  color:var(--cream);font-family:'IBM Plex Sans',sans-serif;font-size:0.85rem;
+  outline:none;cursor:pointer;appearance:none;
+  margin-bottom:0.5rem;
+}
+.tier-select:last-child{margin-bottom:0}
+.tier-select:focus{border-color:var(--gold)}
+.tier-select option{background:var(--bg)}
+
+.rules-block{
+  background:rgba(200,168,75,0.05);
+  border:1px solid rgba(200,168,75,0.2);
+  border-left:3px solid var(--gold);
+  border-radius:0 6px 6px 0;
+  padding:1rem 1.25rem;
+  font-size:0.82rem;color:var(--muted);line-height:1.7;
+  margin-bottom:1.25rem;
+}
+.rules-block strong{color:var(--gold)}
+.rules-block a{color:var(--gold);text-decoration:none}
+.rules-block ul{padding-left:1.25rem;margin-top:0.5rem}
+.rules-block li{margin-bottom:0.3rem}
+
+.submit-btn{
+  width:100%;padding:0.9rem;
+  background:var(--gold);border:none;border-radius:6px;
+  font-family:'IBM Plex Mono',monospace;font-size:0.8rem;
+  font-weight:500;letter-spacing:0.12em;text-transform:uppercase;
+  color:#000;cursor:pointer;transition:all 0.2s;
+}
+.submit-btn:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(200,168,75,0.25)}
+.submit-btn:active{transform:translateY(0)}
+
+/* Tiebreaker */
+.tie-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+
+/* ── ROSTER VIEW ── */
+.roster-search-row{
+  display:flex;gap:0.75rem;margin-bottom:1.5rem;align-items:center;flex-wrap:wrap;
+}
+.roster-search{
+  flex:1;min-width:200px;padding:0.65rem 1rem;
+  background:var(--bg2);border:1px solid var(--border2);border-radius:5px;
+  color:var(--cream);font-family:'IBM Plex Sans',sans-serif;font-size:0.9rem;outline:none;
+}
+.roster-search:focus{border-color:var(--gold)}
+.roster-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.roster-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;cursor:pointer;transition:all 0.2s;
+}
+.roster-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.roster-card.highlight{border-color:var(--gold)}
+.roster-card-header{
+  padding:0.75rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.roster-card-name{font-weight:500;color:var(--cream)}
+.roster-card-score{font-family:'IBM Plex Mono',monospace;font-size:0.9rem;font-weight:500}
+.similarity-badge{
+  font-family:'IBM Plex Mono',monospace;font-size:0.6rem;
+  padding:2px 6px;border-radius:3px;
+  background:rgba(200,168,75,0.15);border:1px solid rgba(200,168,75,0.3);
+  color:var(--gold);
+}
+.roster-picks{padding:0.75rem 1rem;display:flex;flex-wrap:wrap;gap:4px}
+.roster-chip{
+  font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+  padding:2px 7px;border-radius:3px;
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--muted);
+}
+.roster-chip.shared{background:rgba(200,168,75,0.1);border-color:rgba(200,168,75,0.3);color:var(--gold)}
+
+/* ── HISTORY VIEW ── */
+.history-list{display:grid;gap:0.75rem}
+.history-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:1.25rem 1.5rem;cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:0.75rem;
+}
+.history-card:hover{border-color:var(--border2)}
+.history-card.current-t{border-color:var(--gold)}
+.history-name{
+  font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--cream);
+}
+.history-meta{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted);margin-top:3px}
+.history-winner{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--gold)}
+.current-badge{
+  font-family:'IBM Plex Mono',monospace;font-size:0.6rem;
+  padding:3px 8px;border-radius:3px;
+  background:rgba(200,168,75,0.15);border:1px solid rgba(200,168,75,0.3);
+  color:var(--gold);
+}
+
+/* ── ADMIN ── */
+.admin-wrap{max-width:900px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+@media(max-width:700px){.admin-grid{grid-template-columns:1fr}}
+.admin-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+.admin-card-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;
+  color:var(--cream);margin-bottom:1rem;
+  padding-bottom:0.6rem;border-bottom:1px solid var(--border);
+}
+.admin-row{display:flex;gap:0.5rem;margin-bottom:0.5rem;align-items:center}
+.admin-row input{
+  flex:1;padding:0.55rem 0.7rem;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:4px;
+  color:var(--cream);font-family:'IBM Plex Sans',sans-serif;font-size:0.85rem;outline:none;
+}
+.admin-row input:focus{border-color:var(--gold)}
+.sm-btn{
+  padding:0.5rem 0.8rem;
+  background:rgba(200,168,75,0.12);border:1px solid rgba(200,168,75,0.25);border-radius:4px;
+  color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+  letter-spacing:0.05em;cursor:pointer;white-space:nowrap;transition:all 0.2s;
+}
+.sm-btn:hover{background:rgba(200,168,75,0.22)}
+.sm-btn.danger{background:rgba(200,80,80,0.1);border-color:rgba(200,80,80,0.25);color:#e07070}
+.sm-btn.danger:hover{background:rgba(200,80,80,0.2)}
+.sm-btn.primary{background:var(--gold);color:#000;border-color:var(--gold)}
+.sm-btn.primary:hover{background:var(--gold2)}
+
+.list-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:0.83rem;
+}
+.list-item:last-child{border-bottom:none}
+
+.score-grid{
+  display:grid;grid-template-columns:1fr auto auto;
+  gap:0.4rem;align-items:center;margin-bottom:0.4rem;
+}
+.score-num{
+  width:65px;padding:0.4rem 0.5rem;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:4px;
+  color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:0.82rem;
+  text-align:center;outline:none;
+}
+.score-num:focus{border-color:var(--gold)}
+.thru-select{
+  width:60px;padding:0.4rem 0.4rem;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:4px;
+  color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:0.78rem;
+  outline:none;cursor:pointer;appearance:none;text-align:center;
+}
+.mc-toggle{
+  padding:0.35rem 0.6rem;
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;
+  color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+  cursor:pointer;transition:all 0.15s;white-space:nowrap;
+}
+.mc-toggle.is-mc{background:rgba(200,80,80,0.15);border-color:rgba(200,80,80,0.3);color:#e07070}
+
+/* Tier admin */
+.tier-admin-section{margin-bottom:0.75rem}
+.tier-admin-label{
+  font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  margin-bottom:0.4rem;display:flex;align-items:center;gap:0.5rem;
+}
+.tier-admin-players{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:0.4rem}
+.tier-admin-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+  padding:2px 7px;border-radius:3px;
+}
+.tier-admin-chip button{
+  background:none;border:none;cursor:pointer;opacity:0.5;font-size:0.8rem;line-height:1;
+  padding:0;transition:opacity 0.15s;
+}
+.tier-admin-chip button:hover{opacity:1}
+.tier-add-row{display:flex;gap:0.4rem}
+.tier-add-input{
+  flex:1;padding:0.4rem 0.6rem;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:4px;
+  color:var(--cream);font-family:'IBM Plex Sans',sans-serif;font-size:0.82rem;outline:none;
+}
+.tier-add-input:focus{border-color:var(--gold)}
+
+/* Entries admin */
+.entries-table{width:100%;border-collapse:collapse;font-size:0.82rem}
+.entries-table th{
+  font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--gold);padding:0.5rem 0.6rem;text-align:left;
+  border-bottom:1px solid var(--border);
+}
+.entries-table td{padding:0.45rem 0.6rem;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+.entries-table tr:last-child td{border-bottom:none}
+
+/* Password modal */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal-bg.hidden{display:none}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:10px;
+  padding:2rem;width:100%;max-width:380px;
+}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;
+  color:var(--cream);margin-bottom:0.5rem;
+}
+.modal-sub{font-size:0.82rem;color:var(--muted);margin-bottom:1.5rem}
+.modal input{
+  width:100%;padding:0.7rem 0.9rem;
+  background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:5px;
+  color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:1rem;
+  outline:none;letter-spacing:0.2em;text-align:center;margin-bottom:0.75rem;
+}
+.modal input:focus{border-color:var(--gold)}
+.modal-err{color:var(--under);font-size:0.78rem;margin-bottom:0.75rem;font-family:'IBM Plex Mono',monospace;display:none}
+.modal-actions{display:flex;gap:0.5rem}
+.modal-btn{
+  flex:1;padding:0.7rem;border-radius:5px;
+  font-family:'IBM Plex Mono',monospace;font-size:0.75rem;
+  letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border:none;
+}
+.modal-btn.cancel{background:rgba(255,255,255,0.07);color:var(--muted)}
+.modal-btn.confirm{background:var(--gold);color:#000;font-weight:500}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;
+  background:var(--bg3);border:1px solid var(--border2);border-left:3px solid var(--over);
+  color:var(--cream);padding:0.8rem 1.2rem;border-radius:6px;font-size:0.82rem;
+  box-shadow:0 8px 30px rgba(0,0,0,0.5);
+  transform:translateX(120%);transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toast.show{transform:translateX(0)}
+.toast.err{border-left-color:var(--under)}
+
+/* Misc */
+.empty{text-align:center;padding:2.5rem;color:var(--muted);font-size:0.85rem}
+.full-btn{width:100%;padding:0.65rem;margin-top:0.75rem;border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border:none;background:var(--bg3);color:var(--muted);transition:all 0.2s}
+.full-btn:hover{background:rgba(255,255,255,0.08);color:var(--cream)}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+select.field-input{appearance:none;cursor:pointer}
+@media(max-width:600px){
+  .tie-grid{grid-template-columns:1fr}
+  .lb-grid{grid-template-columns:1fr}
+  .nav-btn{padding:0.5rem 0.6rem;font-size:0.6rem;letter-spacing:0.05em}
+  .brand-text{font-size:1.2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- Admin Password Modal -->
+<div class="modal-bg" id="admin-modal">
+  <div class="modal">
+    <div class="modal-title">Admin Access</div>
+    <div class="modal-sub">Enter your password to manage the tournament.</div>
+    <input type="password" id="admin-pw-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkAdminPw()" />
+    <div class="modal-err" id="admin-pw-err">Incorrect password.</div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeAdminModal()">Cancel</button>
+      <button class="modal-btn confirm" onclick="checkAdminPw()">Enter</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">⛳</div>
+      <div>
+        <div class="brand-text">Bilski Golf Pool</div>
+        <div class="brand-sub">Pick 8 · Best 5 Count</div>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="gotoView('leaderboard',this)">Leaderboard</button>
+      <button class="nav-btn" onclick="gotoView('entry',this)">Enter Picks</button>
+      <button class="nav-btn" onclick="gotoView('rosters',this)">Rosters</button>
+      <button class="nav-btn" onclick="gotoView('history',this)">History</button>
+      <button class="nav-btn admin-btn" onclick="tryAdmin(this)">⚙ Admin</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ LEADERBOARD ══ -->
+<div id="view-leaderboard" class="view active">
+  <div class="t-bar">
+    <div>
+      <div class="t-title" id="lb-t-name">The Masters <em>2025</em></div>
+      <div class="t-meta">
+        <div class="t-meta-item"><span class="live-dot"></span>Live</div>
+        <div class="t-meta-item">Round<span id="lb-round">R2</span></div>
+        <div class="t-meta-item">Entries<span id="lb-entry-count">0</span></div>
+        <div class="t-meta-item">Pot<span id="lb-pot">$0</span></div>
+      </div>
+    </div>
+    <div class="t-actions" id="lb-hist-pills"></div>
+  </div>
+  <div class="lb-grid">
+    <div>
+      <div class="pool-table">
+        <div class="pool-table-header">
+          <div>Pos</div><div>Name</div><div style="text-align:right">Score</div><div style="text-align:right">Thru</div>
+        </div>
+        <div id="pool-body"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Field Scores</div>
+          <button class="refresh-btn" onclick="renderLeaderboard()">↻ Refresh</button>
+        </div>
+        <div id="field-scores-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ENTRY FORM ══ -->
+<div id="view-entry" class="view">
+  <div class="form-wrap">
+    <div id="entry-rules-block"></div>
+    <div class="form-section">
+      <div class="form-section-title">👤 Your Info</div>
+      <div class="field-group">
+        <label class="field-label">Your Name</label>
+        <input class="field-input" id="ef-name" type="text" placeholder="First Last" />
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">🏌️ Pick Your Players</div>
+      <div class="tiers-form" id="tier-picks-form"></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">🎯 Tiebreaker</div>
+      <div class="tie-grid">
+        <div class="field-group">
+          <label class="field-label">Final Score Guess (to par)</label>
+          <input class="field-input" id="ef-tb1" type="number" placeholder="-10" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Cut Line Score Guess (to par)</label>
+          <input class="field-input" id="ef-tb2" type="number" placeholder="+2" />
+        </div>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="submitEntry()">⛳ Submit My Picks</button>
+  </div>
+</div>
+
+<!-- ══ ROSTERS ══ -->
+<div id="view-rosters" class="view">
+  <div class="t-bar">
+    <div>
+      <div class="t-title">Rosters</div>
+      <div class="t-meta">
+        <div class="t-meta-item">Click any roster to see similarity</div>
+      </div>
+    </div>
+  </div>
+  <div class="roster-search-row">
+    <input class="roster-search" id="roster-search" placeholder="Search by name..." oninput="renderRosters()" />
+    <div id="viewing-label" style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--muted)"></div>
+  </div>
+  <div class="roster-cards" id="roster-cards"></div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div id="view-history" class="view">
+  <div class="t-bar">
+    <div>
+      <div class="t-title">Tournament <em>History</em></div>
+    </div>
+  </div>
+  <div class="history-list" id="history-list"></div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div id="view-admin" class="view">
+  <div class="admin-wrap">
+    <div class="t-bar">
+      <div class="t-title">Admin <em>Panel</em></div>
+    </div>
+
+    <!-- Tournament mgmt -->
+    <div class="admin-grid">
+      <div class="admin-card">
+        <div class="admin-card-title">🏆 Tournament Settings</div>
+        <div class="field-group">
+          <label class="field-label">Tournament Name</label>
+          <input class="field-input" id="adm-t-name" placeholder="The Masters 2025" style="margin-bottom:0.6rem" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Current Round</label>
+          <select class="field-input" id="adm-round">
+            <option value="R1">Round 1</option>
+            <option value="R2">Round 2</option>
+            <option value="R3">Round 3</option>
+            <option value="R4">Final</option>
+            <option value="F">Completed</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Entry Fee ($)</label>
+          <input class="field-input" id="adm-fee" type="number" placeholder="20" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Venmo Handle</label>
+          <input class="field-input" id="adm-venmo" placeholder="Jake-Bilski" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Contact Phone</label>
+          <input class="field-input" id="adm-phone" placeholder="651-216-9674" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Entry Deadline</label>
+          <input class="field-input" id="adm-deadline" placeholder="Thursday 4/10/2025 before first tee time" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Odds Date/Time</label>
+          <input class="field-input" id="adm-odds-dt" placeholder="Monday 4/7 at 9:00 am" />
+        </div>
+        <button class="sm-btn primary" style="width:100%;margin-top:0.5rem" onclick="saveTournamentSettings()">Save Tournament Settings</button>
+        <div class="divider"></div>
+        <button class="sm-btn" style="width:100%" onclick="newTournament()">＋ Start New Tournament</button>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title">🔑 Admin Password</div>
+        <div class="field-group">
+          <label class="field-label">Change Password</label>
+          <input class="field-input" id="adm-pw-new" type="password" placeholder="New password" style="margin-bottom:0.5rem" />
+          <input class="field-input" id="adm-pw-confirm" type="password" placeholder="Confirm password" />
+        </div>
+        <button class="sm-btn primary" style="width:100%;margin-top:0.5rem" onclick="changePassword()">Update Password</button>
+        <div class="divider"></div>
+        <div class="admin-card-title" style="margin-top:0">💰 Payouts</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:0.75rem;line-height:1.7">
+          1st: 60% &nbsp;|&nbsp; 2nd: 25% &nbsp;|&nbsp; 3rd: 15%<br>
+          <span style="color:var(--muted);font-size:0.65rem">(After free entry for pool runner)</span>
+        </div>
+        <div id="payout-display" style="font-family:'IBM Plex Mono',monospace;font-size:0.8rem;color:var(--gold)"></div>
+      </div>
+    </div>
+
+    <!-- Tier management -->
+    <div class="admin-card" style="margin-bottom:1.25rem">
+      <div class="admin-card-title">🎯 Tier Management</div>
+      <div id="tier-admin-body"></div>
+    </div>
+
+    <!-- Score entry -->
+    <div class="admin-card" style="margin-bottom:1.25rem">
+      <div class="admin-card-title">📊 Score Entry <span style="font-size:0.78rem;color:var(--muted);font-family:'IBM Plex Sans',sans-serif"> — negative = under par, positive = over par</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.4rem" id="score-entry-grid"></div>
+      <button class="sm-btn primary" style="margin-top:1rem;padding:0.65rem 1.5rem" onclick="saveAllScores()">Save All Scores</button>
+    </div>
+
+    <!-- Entries -->
+    <div class="admin-card">
+      <div class="admin-card-title">📋 Pool Entries <span id="adm-entry-count" style="font-size:0.8rem;color:var(--muted);font-family:'IBM Plex Sans',sans-serif"></span></div>
+      <div style="overflow-x:auto">
+        <table class="entries-table" id="adm-entries-table">
+          <thead><tr><th>Name</th><th>Picks</th><th>Tiebreak</th><th></th></tr></thead>
+          <tbody id="adm-entries-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+const ADMIN_PW_KEY = 'gp_admin_pw';
+const STATE_KEY = 'gp_state_v3';
+const ADMIN_KEY = 'gp_admin_authed';
+
+let adminAuthed = sessionStorage.getItem(ADMIN_KEY) === '1';
+
+const DEFAULT_TIERS = {
+  T1:{label:'Tier 1',color:'var(--t1)',slots:1,players:[]},
+  T2:{label:'Tier 2',color:'var(--t2)',slots:2,players:[]},
+  T3:{label:'Tier 3',color:'var(--t3)',slots:2,players:[]},
+  T4:{label:'Tier 4',color:'var(--t4)',slots:2,players:[]},
+  T5:{label:'Tier 5',color:'var(--t5)',slots:1,players:[]},
+};
+
+function defaultTournament(name='The Masters 2025'){
+  return {
+    id: Date.now(),
+    name,
+    round:'R2',
+    fee:20,
+    venmo:'Jake-Bilski',
+    phone:'651-216-9674',
+    deadline:'Thursday 4/10/2025 before first tee time',
+    oddsDt:'Monday 4/7 at 9:00 am',
+    tiers: JSON.parse(JSON.stringify(DEFAULT_TIERS)),
+    players: [], // {name, tier, score:'', thru:'', mc:false}
+    entries: [], // {name, picks:{T1:[],T2:[],T3:[],T4:[],T5:[]}, tb1, tb2}
+    active: true,
+    completed: false,
+    winner: ''
+  };
+}
+
+let state = {
+  tournaments: [defaultTournament()],
+  currentTId: null,
+};
+
+function loadState(){
+  try{
+    const s = localStorage.getItem(STATE_KEY);
+    if(s) state = JSON.parse(s);
+    if(!state.currentTId && state.tournaments.length)
+      state.currentTId = state.tournaments[state.tournaments.length-1].id;
+  }catch(e){}
+}
+function saveState(){ try{localStorage.setItem(STATE_KEY,JSON.stringify(state))}catch(e){} }
+
+function curT(){
+  return state.tournaments.find(t=>t.id===state.currentTId) || state.tournaments[state.tournaments.length-1];
+}
+function activeT(){
+  // The tournament users can enter (latest non-completed, or last)
+  const active = state.tournaments.filter(t=>!t.completed);
+  return active.length ? active[active.length-1] : state.tournaments[state.tournaments.length-1];
+}
+
+// ════════════════════════════════════════════════════
+//  NAV
+// ════════════════════════════════════════════════════
+function gotoView(name, btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='leaderboard') renderLeaderboard();
+  if(name==='entry') renderEntryForm();
+  if(name==='rosters') renderRosters();
+  if(name==='history') renderHistory();
+  if(name==='admin') renderAdmin();
+}
+
+function tryAdmin(btn){
+  if(adminAuthed){ gotoView('admin',btn); return; }
+  document.getElementById('admin-modal').classList.remove('hidden');
+  document.getElementById('admin-modal').dataset.btn = '';
+  setTimeout(()=>document.getElementById('admin-pw-input').focus(),50);
+}
+
+function closeAdminModal(){
+  document.getElementById('admin-modal').classList.add('hidden');
+  document.getElementById('admin-pw-input').value='';
+  document.getElementById('admin-pw-err').style.display='none';
+}
+
+function checkAdminPw(){
+  const pw = document.getElementById('admin-pw-input').value;
+  const stored = localStorage.getItem(ADMIN_PW_KEY) || 'bilski2025';
+  if(pw===stored){
+    adminAuthed=true;
+    sessionStorage.setItem(ADMIN_KEY,'1');
+    closeAdminModal();
+    const adminBtn = document.querySelector('.admin-btn');
+    gotoView('admin', adminBtn);
+  } else {
+    document.getElementById('admin-pw-err').style.display='block';
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════
+function scoreLabel(s, mc){
+  if(mc) return 'MC';
+  if(s===null||s===undefined||s==='') return '–';
+  const n = Number(s);
+  if(isNaN(n)) return '–';
+  if(n===0) return 'E';
+  return n>0?'+'+n:''+n;
+}
+function scoreClass(s, mc){
+  if(mc) return 's-na';
+  if(s===null||s===undefined||s==='') return 's-na';
+  const n=Number(s);if(isNaN(n))return 's-na';
+  if(n<0)return 's-under';
+  if(n>0)return 's-over';
+  return 's-even';
+}
+function calcEntryScore(entry, tournament){
+  const t = tournament || curT();
+  const allPicks = Object.values(entry.picks).flat();
+  const scored = allPicks.map(name=>{
+    const p = t.players.find(pl=>pl.name===name);
+    if(!p) return {name,score:null,mc:false};
+    if(p.mc) return {name,score:20,mc:true};
+    if(p.score===''||p.score===null||p.score===undefined) return {name,score:null,mc:false};
+    return {name,score:Number(p.score),mc:false};
+  }).filter(p=>p.score!==null);
+  scored.sort((a,b)=>a.score-b.score);
+  const top5 = scored.slice(0,5);
+  const total = top5.reduce((acc,p)=>acc+p.score,0);
+  const countingNames = new Set(top5.map(p=>p.name));
+  return {total, countingNames, hasScores:top5.length>0, countedCount:top5.length};
+}
+function potSize(t){
+  // subtract 1 free entry for runner
+  const paid = Math.max(0, t.entries.length - 1);
+  return paid * (t.fee||20);
+}
+function payouts(t){
+  const pot = potSize(t);
+  return {
+    first: Math.round(pot*0.60),
+    second: Math.round(pot*0.25),
+    third: Math.round(pot*0.15),
+    pot
+  };
+}
+function tierColor(tier){
+  const map={T1:'var(--t1)',T2:'var(--t2)',T3:'var(--t3)',T4:'var(--t4)',T5:'var(--t5)'};
+  return map[tier]||'var(--muted)';
+}
+function tierBg(tier){
+  const map={T1:'var(--t1bg)',T2:'var(--t2bg)',T3:'var(--t3bg)',T4:'var(--t4bg)',T5:'var(--t5bg)'};
+  return map[tier]||'transparent';
+}
+function similarity(picksA, picksB){
+  const a = new Set(Object.values(picksA).flat());
+  const b = new Set(Object.values(picksB).flat());
+  let shared=0;
+  a.forEach(p=>{if(b.has(p))shared++});
+  return shared;
+}
+
+// ════════════════════════════════════════════════════
+//  LEADERBOARD
+// ════════════════════════════════════════════════════
+let viewingTId = null;
+
+function renderLeaderboard(){
+  const t = viewingTId ? (state.tournaments.find(x=>x.id===viewingTId)||curT()) : curT();
+  // Header
+  document.getElementById('lb-t-name').innerHTML = t.name.replace(/(\d{4})/,'<em>$1</em>');
+  document.getElementById('lb-round').textContent = t.round;
+  document.getElementById('lb-entry-count').textContent = t.entries.length;
+  const p = payouts(t);
+  document.getElementById('lb-pot').textContent = '$'+p.pot;
+
+  // History pills
+  const pillsEl = document.getElementById('lb-hist-pills');
+  const tPills = [...state.tournaments].reverse().map(tr=>
+    `<button class="t-pill${tr.id===t.id?' active':''}" onclick="viewTournament(${tr.id})">${tr.name}</button>`
+  ).join('');
+  pillsEl.innerHTML = tPills;
+
+  // Pool standings
+  const body = document.getElementById('pool-body');
+  if(!t.entries.length){
+    body.innerHTML='<div class="empty">No entries yet.</div>';
+  } else {
+    const ranked = t.entries.map(e=>{
+      const {total,countingNames,hasScores}=calcEntryScore(e,t);
+      return{...e,total,countingNames,hasScores};
+    }).sort((a,b)=>{
+      if(!a.hasScores&&!b.hasScores)return 0;
+      if(!a.hasScores)return 1;
+      if(!b.hasScores)return -1;
+      return a.total-b.total;
+    });
+    const pay = payouts(t);
+    body.innerHTML = ranked.map((e,i)=>{
+      const pos = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+      const posClass = i===0?'pos-1':i===1?'pos-2':i===2?'pos-3':'';
+      let payTag='';
+      if(i===0&&pay.first>0)payTag=`<span class="payout-tag">$${pay.first}</span>`;
+      if(i===1&&pay.second>0)payTag=`<span class="payout-tag payout-2">$${pay.second}</span>`;
+      if(i===2&&pay.third>0)payTag=`<span class="payout-tag payout-3">$${pay.third}</span>`;
+      const sc = e.hasScores?scoreLabel(e.total):'-';
+      const scCls = e.hasScores?scoreClass(e.total):'s-na';
+      // Thru: use worst thru of counting picks as approx
+      const thruVals = [...e.countingNames].map(n=>{
+        const pl=t.players.find(p=>p.name===n);
+        return pl?.thru||'';
+      }).filter(Boolean);
+      const thru = thruVals.length?thruVals[thruVals.length-1]:'–';
+      return `
+      <div class="pool-row" onclick="toggleExpand(${i})" id="pool-row-${i}">
+        <div class="pos-num ${posClass}">${pos}</div>
+        <div class="entry-name">${e.name}${payTag}</div>
+        <div class="entry-score ${scCls}">${sc}</div>
+        <div class="entry-thru">${thru}</div>
+      </div>
+      <div class="picks-expand" id="picks-expand-${i}">
+        <div class="expand-label">Picks — green = counting toward score</div>
+        <div class="picks-flex">
+          ${Object.values(e.picks).flat().map(name=>{
+            const pl=t.players.find(p=>p.name===name);
+            const isCounting=e.countingNames.has(name);
+            const isMC=pl?.mc;
+            const sc=scoreLabel(pl?.score,isMC);
+            const scCls=scoreClass(pl?.score,isMC);
+            const tierKey=pl?Object.keys(t.tiers).find(k=>t.tiers[k].players.includes(name)):'';
+            return `<span class="pick-chip${isCounting?' counting':''}${isMC?' mc':''}">
+              ${tierKey?`<span class="tier-badge t-${tierKey}">${tierKey}</span>`:''}
+              ${name} <b class="${scCls}">${sc}</b>
+            </span>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Field scores
+  const fieldEl = document.getElementById('field-scores-list');
+  if(!t.players.length){
+    fieldEl.innerHTML='<div class="empty">No players in field yet.</div>';
+  } else {
+    const sorted = [...t.players].sort((a,b)=>{
+      const sa=a.mc?20:(a.score===''?999:Number(a.score));
+      const sb=b.mc?20:(b.score===''?999:Number(b.score));
+      return sa-sb;
+    });
+    fieldEl.innerHTML = sorted.map(p=>{
+      const sc=scoreLabel(p.score,p.mc);
+      const scCls=scoreClass(p.score,p.mc);
+      const tierKey=Object.keys(t.tiers).find(k=>t.tiers[k].players.includes(p.name))||'';
+      return `<div class="player-score-row">
+        <div class="psr-name">
+          ${p.name}
+          ${tierKey?`<span class="psr-tier tier-badge t-${tierKey}">${tierKey}</span>`:''}
+        </div>
+        <div class="psr-right">
+          <span class="psr-thru">${p.thru||''}</span>
+          <span class="psr-score ${scCls}">${sc}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function viewTournament(id){
+  viewingTId=id;
+  renderLeaderboard();
+}
+
+let expandedRow = null;
+function toggleExpand(i){
+  const el = document.getElementById('picks-expand-'+i);
+  if(expandedRow!==null&&expandedRow!==i){
+    const prev=document.getElementById('picks-expand-'+expandedRow);
+    if(prev)prev.classList.remove('open');
+    document.getElementById('pool-row-'+expandedRow)?.classList.remove('expanded');
+  }
+  const isOpen=el.classList.contains('open');
+  el.classList.toggle('open',!isOpen);
+  document.getElementById('pool-row-'+i)?.classList.toggle('expanded',!isOpen);
+  expandedRow=isOpen?null:i;
+}
+
+// ════════════════════════════════════════════════════
+//  ENTRY FORM
+// ════════════════════════════════════════════════════
+function renderEntryForm(){
+  const t = activeT();
+  // Rules block
+  const pay = payouts(t);
+  document.getElementById('entry-rules-block').innerHTML=`
+    <div class="rules-block">
+      <strong>📋 How to Enter:</strong> Submit this form (1 entry per person) and Venmo
+      <a href="https://venmo.com/${t.venmo||'Jake-Bilski'}" target="_blank">@${t.venmo||'Jake-Bilski'}</a>
+      $${t.fee||20}. You can return to edit picks before the deadline.<br><br>
+      <strong>⏰ Deadline:</strong> ${t.deadline||'Before first tee time Thursday'}<br><br>
+      <strong>Rules:</strong>
+      <ul>
+        <li>Tiers based on DraftKings Sportsbook odds (${t.oddsDt||'see tournament page'})</li>
+        <li>Pick 1 from T1, 2 from T2, 2 from T3, 2 from T4, 1 from T5 — no player more than once</li>
+        <li>Lowest 5/8 scores count (4/8 if no entry has 5 making the cut)</li>
+        <li>M/C = +20 (adjusted if last place finishes worse than +20)</li>
+        <li>Tiebreaker: closest to final winning score, then closest to cut line</li>
+        <li>Payout: 1st $${pay.first}, 2nd $${pay.second}, 3rd $${pay.third} (estimated)</li>
+        <li>Questions? Text ${t.phone||'651-216-9674'}</li>
+      </ul>
+    </div>`;
+
+  // Tier pick form
+  const form = document.getElementById('tier-picks-form');
+  form.innerHTML = Object.entries(t.tiers).map(([key,tier])=>{
+    const options = tier.players.map(p=>`<option value="${p}">${p}</option>`).join('');
+    const slots = Array.from({length:tier.slots},(_,i)=>`
+      <div class="pick-slot-input" style="position:relative;margin-bottom:0.5rem">
+        <select class="tier-select" id="pick-${key}-${i}">
+          <option value="">— Select player —</option>
+          ${options}
+        </select>
+      </div>`).join('');
+    return `<div class="tier-form-row">
+      <div class="tier-form-header">
+        <span class="tier-badge t-${key}">${key}</span>
+        <span class="tier-form-label" style="color:${tier.color}">${tier.label}</span>
+        <span class="tier-slot-count">Pick ${tier.slots}</span>
+      </div>
+      <div class="tier-form-body">${slots}</div>
+    </div>`;
+  }).join('');
+}
+
+function submitEntry(){
+  const t = activeT();
+  const name = document.getElementById('ef-name').value.trim();
+  if(!name){toast('Please enter your name.','err');return;}
+  const tb1 = document.getElementById('ef-tb1').value;
+  const tb2 = document.getElementById('ef-tb2').value;
+
+  const picks = {};
+  let allFilled=true;
+  const allChosen=[];
+  for(const [key,tier] of Object.entries(t.tiers)){
+    picks[key]=[];
+    for(let i=0;i<tier.slots;i++){
+      const val=document.getElementById(`pick-${key}-${i}`)?.value;
+      if(!val){allFilled=false;break;}
+      picks[key].push(val);
+      allChosen.push(val);
+    }
+    if(!allFilled)break;
+  }
+  if(!allFilled){toast('Please fill all tier selections.','err');return;}
+  if(new Set(allChosen).size<allChosen.length){toast('You selected a player more than once. Each pick must be unique.','err');return;}
+
+  const existing = t.entries.findIndex(e=>e.name.toLowerCase()===name.toLowerCase());
+  if(existing>=0){
+    t.entries[existing]={name,picks,tb1,tb2};
+    toast('Picks updated! ✅');
+  } else {
+    t.entries.push({name,picks,tb1,tb2});
+    toast('Entry submitted! Good luck! 🏌️');
+  }
+  saveState();
+  document.getElementById('ef-name').value='';
+  renderEntryForm();
+}
+
+// ════════════════════════════════════════════════════
+//  ROSTERS
+// ════════════════════════════════════════════════════
+let selectedRosterName = null;
+
+function renderRosters(){
+  const t = activeT();
+  const search = document.getElementById('roster-search').value.toLowerCase();
+  const cards = document.getElementById('roster-cards');
+  const label = document.getElementById('viewing-label');
+
+  if(!t.entries.length){
+    cards.innerHTML='<div class="empty">No entries yet.</div>';
+    label.textContent='';return;
+  }
+
+  let entries = t.entries.filter(e=>!search||e.name.toLowerCase().includes(search));
+
+  // Sort by similarity if one selected
+  if(selectedRosterName){
+    const ref=t.entries.find(e=>e.name===selectedRosterName);
+    if(ref){
+      entries.sort((a,b)=>{
+        if(a.name===selectedRosterName)return-1;
+        if(b.name===selectedRosterName)return 1;
+        return similarity(b.picks,ref.picks)-similarity(a.picks,ref.picks);
+      });
+      label.textContent=`Showing similarity to ${selectedRosterName}`;
+    }
+  } else label.textContent='';
+
+  const ref = selectedRosterName ? t.entries.find(e=>e.name===selectedRosterName) : null;
+
+  const ranked = t.entries.map(e=>{
+    const {total,hasScores}=calcEntryScore(e,t);
+    return{name:e.name,total,hasScores};
+  });
+  ranked.sort((a,b)=>{
+    if(!a.hasScores&&!b.hasScores)return 0;
+    if(!a.hasScores)return 1;if(!b.hasScores)return-1;
+    return a.total-b.total;
+  });
+  const rankMap={};ranked.forEach((e,i)=>rankMap[e.name]=i+1);
+
+  cards.innerHTML = entries.map(e=>{
+    const allPicks=Object.values(e.picks).flat();
+    const sim = ref&&e.name!==selectedRosterName ? similarity(e.picks,ref.picks) : null;
+    const {total,hasScores}=calcEntryScore(e,t);
+    const sc=hasScores?scoreLabel(total):'–';
+    const scCls=hasScores?scoreClass(total):'s-na';
+    const refPicks = ref?new Set(Object.values(ref.picks).flat()):new Set();
+    const isSelected=e.name===selectedRosterName;
+
+    return `<div class="roster-card${isSelected?' highlight':''}" onclick="selectRoster('${e.name.replace(/'/g,"\\'")}')">
+      <div class="roster-card-header">
+        <div>
+          <div class="roster-card-name">${e.name}</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;color:var(--muted);margin-top:2px">Rank #${rankMap[e.name]||'–'}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          ${sim!==null?`<span class="similarity-badge">${sim}/8 shared</span>`:''}
+          <div class="roster-card-score ${scCls}">${sc}</div>
+        </div>
+      </div>
+      <div class="roster-picks">
+        ${allPicks.map(p=>`<span class="roster-chip${refPicks.has(p)&&!isSelected?' shared':''}">${p}</span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectRoster(name){
+  if(selectedRosterName===name) selectedRosterName=null;
+  else selectedRosterName=name;
+  renderRosters();
+}
+
+// ════════════════════════════════════════════════════
+//  HISTORY
+// ════════════════════════════════════════════════════
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  const ts=[...state.tournaments].reverse();
+  if(!ts.length){el.innerHTML='<div class="empty">No tournaments yet.</div>';return;}
+  el.innerHTML=ts.map(t=>{
+    const isCurrent=t.id===activeT().id;
+    const pay=payouts(t);
+    return `<div class="history-card${isCurrent?' current-t':''}" onclick="viewTournament(${t.id});gotoView('leaderboard',document.querySelector('.nav-btn'))">
+      <div>
+        <div class="history-name">${t.name}</div>
+        <div class="history-meta">${t.entries.length} entries · Pot $${pay.pot} · Round ${t.round}</div>
+        ${t.winner?`<div class="history-winner">🏆 ${t.winner}</div>`:''}
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        ${isCurrent?'<span class="current-badge">Current</span>':''}
+        ${t.completed?'<span style="font-family:\'IBM Plex Mono\',monospace;font-size:0.65rem;color:var(--muted)">Completed</span>':''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════
+//  ADMIN
+// ════════════════════════════════════════════════════
+function renderAdmin(){
+  if(!adminAuthed)return;
+  const t=curT();
+  document.getElementById('adm-t-name').value=t.name;
+  document.getElementById('adm-round').value=t.round;
+  document.getElementById('adm-fee').value=t.fee||20;
+  document.getElementById('adm-venmo').value=t.venmo||'Jake-Bilski';
+  document.getElementById('adm-phone').value=t.phone||'651-216-9674';
+  document.getElementById('adm-deadline').value=t.deadline||'';
+  document.getElementById('adm-odds-dt').value=t.oddsDt||'';
+  // Payouts
+  const pay=payouts(t);
+  document.getElementById('payout-display').innerHTML=
+    `Pot: $${pay.pot}<br>1st: $${pay.first} &nbsp; 2nd: $${pay.second} &nbsp; 3rd: $${pay.third}`;
+
+  // Tiers
+  renderTierAdmin();
+  // Scores
+  renderScoreEntry();
+  // Entries
+  renderEntriesAdmin();
+}
+
+function renderTierAdmin(){
+  const t=curT();
+  const body=document.getElementById('tier-admin-body');
+  body.innerHTML=Object.entries(t.tiers).map(([key,tier])=>`
+    <div class="tier-admin-section">
+      <div class="tier-admin-label">
+        <span class="tier-badge t-${key}">${key}</span>
+        <span style="color:${tier.color}">${tier.label}</span>
+        <span style="color:var(--muted)">(pick ${tier.slots})</span>
+      </div>
+      <div class="tier-admin-players" id="tier-chips-${key}">
+        ${tier.players.map(p=>`
+          <span class="tier-admin-chip t-${key}" style="background:${tierBg(key)};border:1px solid ${tierColor(key)}40;">
+            ${p}
+            <button onclick="removePlayerFromTier('${key}','${p.replace(/'/g,"\\'")}')">✕</button>
+          </span>`).join('')}
+      </div>
+      <div class="tier-add-row">
+        <input class="tier-add-input" id="tier-add-${key}" placeholder="Add player name..." onkeydown="if(event.key==='Enter')addPlayerToTier('${key}')" />
+        <button class="sm-btn" onclick="addPlayerToTier('${key}')">+ Add</button>
+      </div>
+    </div>
+    ${key!=='T5'?'<div class="divider"></div>':''}`
+  ).join('');
+}
+
+function addPlayerToTier(key){
+  const t=curT();
+  const inp=document.getElementById('tier-add-'+key);
+  const name=inp.value.trim();
+  if(!name)return;
+  // Check not already in any tier
+  for(const k of Object.keys(t.tiers)){
+    if(t.tiers[k].players.includes(name)){toast(`${name} already in ${k}`,'err');return;}
+  }
+  t.tiers[key].players.push(name);
+  // Also add to players list
+  if(!t.players.find(p=>p.name===name)){
+    t.players.push({name,tier:key,score:'',thru:'',mc:false});
+  }
+  inp.value='';saveState();renderTierAdmin();renderScoreEntry();
+  toast(`Added ${name} to ${key}`);
+}
+
+function removePlayerFromTier(key,name){
+  const t=curT();
+  t.tiers[key].players=t.tiers[key].players.filter(p=>p!==name);
+  t.players=t.players.filter(p=>p.name!==name);
+  saveState();renderTierAdmin();renderScoreEntry();
+}
+
+function renderScoreEntry(){
+  const t=curT();
+  const el=document.getElementById('score-entry-grid');
+  if(!t.players.length){el.innerHTML='<div class="empty">Add players via tier management first.</div>';return;}
+  const sorted=[...t.players].sort((a,b)=>a.name.localeCompare(b.name));
+  el.innerHTML=sorted.map((p,i)=>{
+    const tierKey=Object.keys(t.tiers).find(k=>t.tiers[k].players.includes(p.name))||'';
+    const opts=['F','18','17','16','15','14','13','12','11','10','9','8','7','6','5','4','3','2','1'].map(v=>`<option value="${v}"${p.thru===v?' selected':''}>${v}</option>`).join('');
+    return `<div class="score-grid">
+      <div style="display:flex;align-items:center;gap:5px;font-size:0.82rem;overflow:hidden">
+        ${tierKey?`<span class="tier-badge t-${tierKey}" style="flex-shrink:0">${tierKey}</span>`:''}
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--cream)">${p.name}</span>
+      </div>
+      <input class="score-num" id="si-${i}" type="number" value="${p.score!==''?p.score:''}" placeholder="E" ${p.mc?'disabled':''} />
+      <div style="display:flex;gap:3px;align-items:center">
+        <select class="thru-select" id="thru-${i}"><option value="">–</option>${opts}</select>
+        <button class="mc-toggle${p.mc?' is-mc':''}" id="mc-${i}" onclick="toggleMC(${i},'${p.name.replace(/'/g,"\\'")}')">MC</button>
+      </div>
+    </div>`;
+  }).join('');
+  // store sorted order
+  el.dataset.order = sorted.map(p=>p.name).join('||');
+}
+
+function toggleMC(i, name){
+  const t=curT();
+  const p=t.players.find(pl=>pl.name===name);
+  if(!p)return;
+  p.mc=!p.mc;
+  const btn=document.getElementById('mc-'+i);
+  const inp=document.getElementById('si-'+i);
+  if(btn)btn.classList.toggle('is-mc',p.mc);
+  if(inp)inp.disabled=p.mc;
+  saveState();
+}
+
+function saveAllScores(){
+  const t=curT();
+  const el=document.getElementById('score-entry-grid');
+  const order=(el.dataset.order||'').split('||').filter(Boolean);
+  order.forEach((name,i)=>{
+    const p=t.players.find(pl=>pl.name===name);
+    if(!p)return;
+    const val=document.getElementById('si-'+i)?.value;
+    const thru=document.getElementById('thru-'+i)?.value||'';
+    p.score=val===''?'':Number(val);
+    p.thru=thru;
+  });
+  saveState();toast('Scores saved ✅');
+  renderAdmin();
+}
+
+function renderEntriesAdmin(){
+  const t=curT();
+  const tbody=document.getElementById('adm-entries-body');
+  document.getElementById('adm-entry-count').textContent=`(${t.entries.length} entries)`;
+  if(!t.entries.length){tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1.5rem">No entries.</td></tr>';return;}
+  tbody.innerHTML=t.entries.map((e,i)=>`
+    <tr>
+      <td style="color:var(--cream);font-weight:500">${e.name}</td>
+      <td><div style="display:flex;flex-wrap:wrap;gap:3px">
+        ${Object.values(e.picks).flat().map(p=>`<span class="pick-chip" style="font-size:0.6rem">${p}</span>`).join('')}
+      </div></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:var(--muted)">${e.tb1||'–'} / ${e.tb2||'–'}</td>
+      <td><button class="sm-btn danger" onclick="deleteEntry(${i})">✕</button></td>
+    </tr>`).join('');
+}
+
+function deleteEntry(i){
+  const t=curT();
+  t.entries.splice(i,1);
+  saveState();renderEntriesAdmin();
+  toast('Entry removed.');
+}
+
+function saveTournamentSettings(){
+  const t=curT();
+  t.name=document.getElementById('adm-t-name').value.trim()||t.name;
+  t.round=document.getElementById('adm-round').value;
+  t.fee=Number(document.getElementById('adm-fee').value)||20;
+  t.venmo=document.getElementById('adm-venmo').value.trim();
+  t.phone=document.getElementById('adm-phone').value.trim();
+  t.deadline=document.getElementById('adm-deadline').value.trim();
+  t.oddsDt=document.getElementById('adm-odds-dt').value.trim();
+  saveState();toast('Settings saved ✅');
+  renderLeaderboard();
+  // Update payout display
+  const pay=payouts(t);
+  document.getElementById('payout-display').innerHTML=
+    `Pot: $${pay.pot}<br>1st: $${pay.first} &nbsp; 2nd: $${pay.second} &nbsp; 3rd: $${pay.third}`;
+}
+
+function newTournament(){
+  const name=prompt('New tournament name:','The Open Championship 2025');
+  if(!name)return;
+  const nt=defaultTournament(name);
+  state.tournaments.push(nt);
+  state.currentTId=nt.id;
+  viewingTId=nt.id;
+  saveState();renderAdmin();renderLeaderboard();
+  toast(`New tournament created: ${name}`);
+}
+
+function changePassword(){
+  const a=document.getElementById('adm-pw-new').value;
+  const b=document.getElementById('adm-pw-confirm').value;
+  if(!a){toast('Enter a new password.','err');return;}
+  if(a!==b){toast('Passwords do not match.','err');return;}
+  localStorage.setItem(ADMIN_PW_KEY,a);
+  document.getElementById('adm-pw-new').value='';
+  document.getElementById('adm-pw-confirm').value='';
+  toast('Password updated ✅');
+}
+
+// ════════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════════
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast '+(type==='err'?'err':'');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════
+loadState();
+if(!state.currentTId&&state.tournaments.length)
+  state.currentTId=state.tournaments[state.tournaments.length-1].id;
+renderLeaderboard();
+renderEntryForm();
+</script>
+</body>
+</html>
